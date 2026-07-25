@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UI 와이어프레임 — 대학입시 컨설팅 플랫폼</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2A44; --ink-soft:#4A5878; --paper:#E9ECE6; --card:#FFFFFF;
+    --line:#B9C0BD; --line-dash:#C7CDC5; --block:#DEE2DC; --block-2:#EDEFE9;
+    --accent:#B23A2E;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;padding:28px 16px 60px;}
+  .wrap{max-width:720px;margin:0 auto;}
+  .page-head{margin-bottom:26px;}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:var(--ink-soft);text-transform:uppercase;}
+  h1{font-family:'Noto Serif KR',serif;font-size:21px;margin:6px 0 0;}
+
+  .screen{margin-top:30px;}
+  .screen-label{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);border:1px solid var(--accent);border-radius:10px;padding:1px 8px;}
+  .screen-title{font-family:'Noto Serif KR',serif;font-weight:600;font-size:15px;}
+  .screen-tag{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-soft);margin-left:auto;}
+
+  .frame{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;}
+  .frame-bar{display:flex;gap:5px;padding:8px 10px;border-bottom:1px solid var(--line);}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--block);}
+  .frame-body{padding:16px;}
+
+  .blk{background:var(--block-2);border:1px dashed var(--line-dash);border-radius:3px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-soft);text-align:center;padding:6px;}
+  .blk.solid{background:var(--block);border-style:solid;}
+  .row{display:flex;gap:8px;}
+  .col{display:flex;flex-direction:column;gap:8px;}
+
+  .note{margin-top:8px;font-size:11.5px;color:var(--ink-soft);line-height:1.6;padding-left:2px;border-left:2px solid var(--line);padding-left:10px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="page-head">
+    <div class="eyebrow">WEEK 02 · UI WIREFRAME</div>
+    <h1>대학입시 컨설팅 플랫폼 — 화면 설계</h1>
+  </div>
+
+  <!-- Screen 1: 홈/검색 -->
+  <div class="screen">
+    <div class="screen-label">
+      <span class="num">01</span><span class="screen-title">홈 · 검색</span><span class="screen-tag">사용자용</span>
+    </div>
+    <div class="frame">
+      <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+      <div class="frame-body col">
+        <div class="row">
+          <div class="blk solid" style="width:90px;height:28px;">로고</div>
+          <div class="blk" style="flex:1;height:28px;">전체 메뉴 · 로그인</div>
+        </div>
+        <div class="blk" style="height:64px;">검색바 — 대학명 / 학과명 / 지역 입력</div>
+        <div class="row">
+          <div class="blk" style="flex:1;height:40px;">지역 필터</div>
+          <div class="blk" style="flex:1;height:40px;">전형유형 필터</div>
+          <div class="blk" style="flex:1;height:40px;">계열 필터</div>
+        </div>
+        <div class="blk" style="height:24px;width:140px;background:transparent;border-style:solid;color:var(--accent);border-color:var(--accent);">검색 실행</div>
+        <div class="row">
+          <div class="blk" style="flex:1;height:70px;">인기 검색 대학 카드</div>
+          <div class="blk" style="flex:1;height:70px;">최근 본 학과 카드</div>
+        </div>
+      </div>
+    </div>
+    <div class="note">핵심 기능: 다중 조건(지역·전형·계열) 조합 검색. 로그인 전에도 검색은 가능하도록.</div>
+  </div>
+
+  <!-- Screen 2: 검색결과 -->
+  <div class="screen">
+    <div class="screen-label">
+      <span class="num">02</span><span class="screen-title">검색 결과 리스트</span><span class="screen-tag">사용자용</span>
+    </div>
+    <div class="frame">
+      <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+      <div class="frame-body col">
+        <div class="blk" style="height:26px;">검색 조건 요약 태그 (수정 가능)</div>
+        <div class="row">
+          <div class="blk" style="width:110px;height:180px;">정렬 · 추가필터</div>
+          <div class="col" style="flex:1;">
+            <div class="blk" style="height:56px;">대학·학과명 / 지역 / 전형 / 최근 경쟁률</div>
+            <div class="blk" style="height:56px;">대학·학과명 / 지역 / 전형 / 최근 경쟁률</div>
+            <div class="blk" style="height:56px;">대학·학과명 / 지역 / 전형 / 최근 경쟁률</div>
+          </div>
+        </div>
+        <div class="blk" style="height:22px;width:160px;align-self:center;">더 보기 / 페이지네이션</div>
+      </div>
+    </div>
+    <div class="note">리스트 카드는 클릭 시 상세 화면(03)으로 이동. 경쟁률은 최근 3개년 요약값 노출.</div>
+  </div>
+
+  <!-- Screen 3: 상세 -->
+  <div class="screen">
+    <div class="screen-label">
+      <span class="num">03</span><span class="screen-title">대학 · 학과 상세</span><span class="screen-tag">사용자용</span>
+    </div>
+    <div class="frame">
+      <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+      <div class="frame-body col">
+        <div class="blk solid" style="height:52px;">대학명 · 학과명 · 지역 · 즐겨찾기</div>
+        <div class="row">
+          <div class="blk" style="flex:1;height:36px;">기본정보</div>
+          <div class="blk" style="flex:1;height:36px;">경쟁률 추이</div>
+          <div class="blk" style="flex:1;height:36px;">모집요강</div>
+          <div class="blk" style="flex:1;height:36px;">AI 맞춤 분석</div>
+        </div>
+        <div class="blk" style="height:120px;">선택 탭 콘텐츠 영역 (예: 연도별 경쟁률 그래프)</div>
+        <div class="blk" style="height:26px;width:180px;align-self:flex-end;">모집요강 PDF 다운로드</div>
+      </div>
+    </div>
+    <div class="note">"AI 맞춤 분석" 탭은 4주차에 붙일 개인화 기능 자리를 미리 확보해둔 것.</div>
+  </div>
+
+  <!-- Screen 4: 관리자 -->
+  <div class="screen">
+    <div class="screen-label">
+      <span class="num">04</span><span class="screen-title">데이터 관리 대시보드</span><span class="screen-tag">관리자용</span>
+    </div>
+    <div class="frame">
+      <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+      <div class="frame-body col">
+        <div class="row">
+          <div class="blk" style="flex:1;height:44px;">수집 대학 수</div>
+          <div class="blk" style="flex:1;height:44px;">최근 갱신일</div>
+          <div class="blk" style="flex:1;height:44px;">오류 데이터 건수</div>
+        </div>
+        <div class="blk" style="height:100px;">데이터 소스별 수집 현황 테이블 (대학알리미/어디가/KESS)</div>
+        <div class="row">
+          <div class="blk" style="flex:1;height:26px;background:transparent;border-style:solid;color:var(--accent);border-color:var(--accent);">수동 재수집 실행</div>
+          <div class="blk" style="flex:1;height:26px;">오류 로그 보기</div>
+        </div>
+      </div>
+    </div>
+    <div class="note">파이프라인 상태를 한눈에 보는 화면. 수집 실패 시 여기서 바로 확인.</div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>로그인 · 검색 프로토타입 — 대학입시 컨설팅 플랫폼</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --ink:#1B2A44; --ink-soft:#4A5878; --paper:#E9ECE6; --card:#FFFFFF;
+    --line:#D3D7CF; --accent:#B23A2E; --accent-bg:#F6E7E4;
+    --done:#3B6E52; --done-bg:#E4EEE7;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;min-height:100vh;}
+  .wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px;}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:var(--ink-soft);text-transform:uppercase;}
+  h1{font-family:'Noto Serif KR',serif;font-size:19px;margin:6px 0 20px;}
+  input,select,button{font-family:'Noto Sans KR',system-ui,sans-serif;font-size:13px;}
+
+  /* ---- Login ---- */
+  #login-view{max-width:360px;margin:60px auto;}
+  .login-card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:28px 24px;}
+  .login-card h2{font-family:'Noto Serif KR',serif;font-size:17px;margin:0 0 4px;}
+  .login-card p{font-size:12.5px;color:var(--ink-soft);margin:0 0 20px;}
+  .field{margin-bottom:12px;}
+  .field label{display:block;font-size:12px;color:var(--ink-soft);margin-bottom:5px;}
+  .field input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink);}
+  .field input:focus{outline:2px solid var(--accent);outline-offset:1px;}
+  .btn{width:100%;padding:10px;border-radius:5px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;font-weight:500;margin-top:6px;}
+  .btn:hover{opacity:.9;}
+  .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line);}
+  .err{font-size:12px;color:var(--accent);margin-top:6px;min-height:14px;}
+  .links-row{display:flex;justify-content:center;gap:8px;margin-top:16px;font-size:12px;}
+  .links-row a{color:var(--ink-soft);text-decoration:none;}
+  .links-row a:hover{color:var(--ink);text-decoration:underline;}
+  .links-row .sep{color:var(--line);}
+  .result-box{background:var(--done-bg);color:var(--done);border-radius:5px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin:4px 0 4px;}
+
+  /* ---- App shell ---- */
+  #app-view{display:none;}
+  .topbar{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+  .topbar .who{font-size:12px;color:var(--ink-soft);margin-left:auto;}
+  .topbar button{background:transparent;border:1px solid var(--line);border-radius:5px;padding:6px 10px;cursor:pointer;color:var(--ink-soft);font-size:12px;}
+
+  .search-card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px;}
+  .search-row{display:flex;gap:8px;margin-bottom:10px;}
+  .search-row input[type=text]{flex:1;padding:9px 10px;border:1px solid var(--line);border-radius:5px;}
+  .filters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .filters select{padding:8px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink);}
+
+  .result-count{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-soft);margin:4px 2px 10px;}
+  .result{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:13px 14px;margin-bottom:8px;cursor:pointer;}
+  .result:hover{border-color:var(--ink-soft);}
+  .result .top{display:flex;justify-content:space-between;align-items:baseline;}
+  .result .uni{font-weight:700;font-size:14px;}
+  .result .dept{font-size:13px;color:var(--ink-soft);margin-top:2px;}
+  .result .meta{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+  .tag{font-size:10.5px;font-family:'JetBrains Mono',monospace;background:var(--accent-bg);color:var(--accent);padding:2px 7px;border-radius:9px;}
+  .rate{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-soft);}
+  .empty{text-align:center;padding:30px 10px;color:var(--ink-soft);font-size:13px;}
+
+  /* ---- Detail ---- */
+  #detail-view{display:none;}
+  .back{background:none;border:none;color:var(--ink-soft);font-size:12px;cursor:pointer;padding:0;margin-bottom:14px;}
+  .detail-card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;}
+  .detail-card h2{font-family:'Noto Serif KR',serif;font-size:18px;margin:0 0 3px;}
+  .detail-card .sub{font-size:13px;color:var(--ink-soft);margin-bottom:14px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+  .stat{background:var(--paper);border-radius:6px;padding:10px 12px;}
+  .stat .l{font-size:11px;color:var(--ink-soft);}
+  .stat .v{font-family:'JetBrains Mono',monospace;font-size:15px;margin-top:2px;}
+  table.rates{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:16px;}
+  table.rates th,table.rates td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line);}
+  table.rates th{color:var(--ink-soft);font-weight:500;}
+  .req{font-size:13px;line-height:1.7;background:var(--paper);border-radius:6px;padding:12px 14px;}
+  .dl-row{display:flex;gap:8px;margin-top:14px;}
+  .dl-row button{flex:1;padding:9px;border-radius:5px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;font-weight:500;}
+  .dl-row button:hover{background:var(--paper);}
+
+  .pref-card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:16px;}
+  .pref-card .lbl{font-size:12px;color:var(--ink-soft);margin-bottom:8px;}
+  .pref-row{display:flex;gap:8px;}
+  .pref-row select{flex:1;padding:8px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink);}
+  .pref-row button{padding:8px 14px;border-radius:5px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;}
+
+  .reco-title{font-size:12px;color:var(--ink-soft);margin:2px 2px 8px;}
+  .reco{background:var(--card);border:1px solid var(--accent);border-radius:8px;padding:12px 14px;margin-bottom:8px;cursor:pointer;}
+  .reco .score{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--accent);}
+
+  .export-row{display:flex;justify-content:flex-end;margin-bottom:4px;}
+  .export-row button{background:transparent;border:1px solid var(--line);border-radius:5px;padding:6px 10px;cursor:pointer;color:var(--ink-soft);font-size:11.5px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">WEEK 04 · PROTOTYPE</div>
+  <h1>로그인 · 검색 · 다운로드 · 개인화 프로토타입 (Mock 데이터)</h1>
+
+  <!-- LOGIN -->
+  <div id="login-view">
+    <div class="login-card">
+      <h2>로그인</h2>
+      <p>테스트 계정 또는 이메일/비밀번호(형식만 검증) 입력</p>
+      <div class="field">
+        <label>이메일</label>
+        <input type="text" id="email" placeholder="name@example.com">
+      </div>
+      <div class="field">
+        <label>비밀번호</label>
+        <input type="password" id="password" placeholder="8자 이상">
+      </div>
+      <div class="err" id="login-err"></div>
+      <button class="btn" onclick="doLogin()">로그인</button>
+      <button class="btn btn-ghost" style="margin-top:8px" onclick="quickLogin()">테스트 계정으로 로그인</button>
+      <div class="links-row">
+        <a href="javascript:void(0)" onclick="showFind()">계정 찾기</a>
+        <span class="sep">·</span>
+        <a href="javascript:void(0)" onclick="showReset()">비밀번호 재설정</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIND ACCOUNT -->
+  <div id="find-view" style="display:none;">
+    <div class="login-card">
+      <h2>계정 찾기</h2>
+      <p>가입 시 등록한 이름과 휴대폰 번호를 입력해주세요.</p>
+      <div class="field">
+        <label>이름</label>
+        <input type="text" id="find-name" placeholder="홍길동">
+      </div>
+      <div class="field">
+        <label>휴대폰 번호</label>
+        <input type="text" id="find-phone" placeholder="010-0000-0000">
+      </div>
+      <div class="err" id="find-err"></div>
+      <div id="find-result" class="result-box" style="display:none;"></div>
+      <button class="btn" onclick="doFindAccount()">계정 찾기</button>
+      <button class="btn btn-ghost" style="margin-top:8px" onclick="backToLogin()">로그인으로 돌아가기</button>
+    </div>
+  </div>
+
+  <!-- RESET PASSWORD -->
+  <div id="reset-view" style="display:none;">
+    <div class="login-card">
+      <h2>비밀번호 재설정</h2>
+      <p>가입한 이메일로 재설정 링크를 보내드려요.</p>
+      <div class="field">
+        <label>이메일</label>
+        <input type="text" id="reset-email" placeholder="name@example.com">
+      </div>
+      <div class="err" id="reset-err"></div>
+      <div id="reset-result" class="result-box" style="display:none;"></div>
+      <button class="btn" onclick="doResetPassword()">재설정 링크 보내기</button>
+      <button class="btn btn-ghost" style="margin-top:8px" onclick="backToLogin()">로그인으로 돌아가기</button>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div id="app-view">
+    <div class="topbar">
+      <strong style="font-family:'Noto Serif KR',serif;font-size:14px;">대학 검색</strong>
+      <span class="who" id="who"></span>
+      <button onclick="doLogout()">로그아웃</button>
+    </div>
+
+    <div class="pref-card">
+      <div class="lbl">관심 지역 · 계열을 선택하면 맞춤 추천을 보여드려요</div>
+      <div class="pref-row">
+        <select id="pref-region"><option value="">관심 지역</option></select>
+        <select id="pref-field"><option value="">관심 계열</option></select>
+        <button onclick="updateRecommendations()">추천 보기</button>
+      </div>
+    </div>
+
+    <div id="reco-wrap" style="display:none;">
+      <div class="reco-title">맞춤 추천 TOP 3</div>
+      <div id="reco-list"></div>
+    </div>
+
+    <div class="search-card">
+      <div class="search-row">
+        <input type="text" id="q" placeholder="대학명 또는 학과명 검색" oninput="render()">
+      </div>
+      <div class="filters">
+        <select id="f-region" onchange="render()"><option value="">지역 전체</option></select>
+        <select id="f-type" onchange="render()"><option value="">전형유형 전체</option></select>
+        <select id="f-field" onchange="render()"><option value="">계열 전체</option></select>
+      </div>
+    </div>
+
+    <div class="export-row"><button onclick="exportExcel()">검색결과 엑셀 다운로드</button></div>
+    <div class="result-count" id="count"></div>
+    <div id="results"></div>
+  </div>
+
+  <!-- DETAIL -->
+  <div id="detail-view">
+    <button class="back" onclick="showApp()">&larr; 검색으로 돌아가기</button>
+    <div class="detail-card" id="detail-body"></div>
+  </div>
+
+</div>
+
+<script>
+const DATA = [
+  {uni:"서울대학교", dept:"컴퓨터공학부", region:"서울", type:"학생부종합", field:"공학", capacity:65,
+   rates:[{y:2023,r:4.2},{y:2024,r:4.6},{y:2025,r:4.9}],
+   req:"1단계: 서류평가(2배수) → 2단계: 서류 70% + 면접 30%. 수능 최저학력기준 없음."},
+  {uni:"연세대학교", dept:"경영학과", region:"서울", type:"논술전형", field:"사회", capacity:40,
+   rates:[{y:2023,r:32.1},{y:2024,r:29.8},{y:2025,r:31.4}],
+   req:"논술 100%. 수능 최저학력기준: 국,수,영,탐(2) 중 3개 등급 합 6 이내."},
+  {uni:"고려대학교", dept:"국어국문학과", region:"서울", type:"학생부교과", field:"인문", capacity:18,
+   rates:[{y:2023,r:5.8},{y:2024,r:6.1},{y:2025,r:5.6}],
+   req:"학생부 교과 100%. 수능 최저학력기준: 3개 영역 등급 합 6 이내."},
+  {uni:"성균관대학교", dept:"소프트웨어학과", region:"서울", type:"학생부종합", field:"공학", capacity:35,
+   rates:[{y:2023,r:11.3},{y:2024,r:12.0},{y:2025,r:13.2}],
+   req:"서류 100% 일괄합산. 자기소개서 폐지, 학생부 기반 정성평가."},
+  {uni:"한양대학교", dept:"기계공학부", region:"서울", type:"정시(수능)", field:"공학", capacity:80,
+   rates:[{y:2023,r:3.1},{y:2024,r:3.4},{y:2025,r:3.3}],
+   req:"수능 100%. 국,수,영,탐(2) 반영, 수학/과탐 가중치 부여."},
+  {uni:"이화여자대학교", dept:"심리학과", region:"서울", type:"학생부종합", field:"사회", capacity:22,
+   rates:[{y:2023,r:9.4},{y:2024,r:8.7},{y:2025,r:9.9}],
+   req:"서류 100%. 학업역량, 전공적합성, 인성, 발전가능성 종합평가."},
+  {uni:"부산대학교", dept:"전자공학과", region:"부산", type:"학생부교과", field:"공학", capacity:55,
+   rates:[{y:2023,r:4.7},{y:2024,r:5.0},{y:2025,r:4.4}],
+   req:"학생부 교과 100%. 수능 최저학력기준: 3개 영역 등급 합 9 이내."},
+  {uni:"경북대학교", dept:"화학공학과", region:"대구", type:"정시(수능)", field:"공학", capacity:48,
+   rates:[{y:2023,r:2.9},{y:2024,r:3.0},{y:2025,r:2.8}],
+   req:"수능 100%. 국,수,영,과탐(2) 반영."},
+  {uni:"중앙대학교", dept:"미디어커뮤니케이션학부", region:"서울", type:"논술전형", field:"사회", capacity:15,
+   rates:[{y:2023,r:45.2},{y:2024,r:41.6},{y:2025,r:43.0}],
+   req:"논술 100%. 수능 최저학력기준: 3개 영역 등급 합 6 이내."},
+  {uni:"서강대학교", dept:"경제학과", region:"서울", type:"학생부종합", field:"사회", capacity:20,
+   rates:[{y:2023,r:14.5},{y:2024,r:15.1},{y:2025,r:16.0}],
+   req:"서류 100%. 학생부, 자기소개서, 추천서(해당 시) 종합평가."},
+  {uni:"전남대학교", dept:"간호학과", region:"광주", type:"학생부교과", field:"자연", capacity:60,
+   rates:[{y:2023,r:6.3},{y:2024,r:6.8},{y:2025,r:6.5}],
+   req:"학생부 교과 100%. 수능 최저학력기준: 3개 영역 등급 합 7 이내."},
+  {uni:"경희대학교", dept:"호텔경영학과", region:"서울", type:"학생부종합", field:"사회", capacity:25,
+   rates:[{y:2023,r:18.2},{y:2024,r:17.5},{y:2025,r:19.1}],
+   req:"서류 100%. 전공적합성과 국제화 역량 중점 평가."}
+];
+
+function unique(arr){ return [...new Set(arr)]; }
+let lastFiltered = DATA;
+let currentDetail = null;
+
+function initFilters(){
+  const regionSel = document.getElementById('f-region');
+  const typeSel = document.getElementById('f-type');
+  const fieldSel = document.getElementById('f-field');
+  const prefRegionSel = document.getElementById('pref-region');
+  const prefFieldSel = document.getElementById('pref-field');
+  unique(DATA.map(d=>d.region)).forEach(v=>{
+    const o=document.createElement('option'); o.value=v; o.textContent=v; regionSel.appendChild(o);
+    const o2=document.createElement('option'); o2.value=v; o2.textContent=v; prefRegionSel.appendChild(o2);
+  });
+  unique(DATA.map(d=>d.type)).forEach(v=>{
+    const o=document.createElement('option'); o.value=v; o.textContent=v; typeSel.appendChild(o);
+  });
+  unique(DATA.map(d=>d.field)).forEach(v=>{
+    const o=document.createElement('option'); o.value=v; o.textContent=v; fieldSel.appendChild(o);
+    const o2=document.createElement('option'); o2.value=v; o2.textContent=v; prefFieldSel.appendChild(o2);
+  });
+}
+
+function render(){
+  const q = document.getElementById('q').value.trim();
+  const region = document.getElementById('f-region').value;
+  const type = document.getElementById('f-type').value;
+  const field = document.getElementById('f-field').value;
+
+  const filtered = DATA.filter(d=>{
+    if(q && !(d.uni.includes(q) || d.dept.includes(q))) return false;
+    if(region && d.region!==region) return false;
+    if(type && d.type!==type) return false;
+    if(field && d.field!==field) return false;
+    return true;
+  });
+
+  document.getElementById('count').textContent = filtered.length + '건 검색됨';
+  lastFiltered = filtered;
+  const box = document.getElementById('results');
+  box.innerHTML = '';
+  if(filtered.length===0){
+    box.innerHTML = '<div class="empty">조건에 맞는 결과가 없습니다. 필터를 조정해보세요.</div>';
+    return;
+  }
+  filtered.forEach(d=>{
+    const latest = d.rates[d.rates.length-1];
+    const el = document.createElement('div');
+    el.className = 'result';
+    el.onclick = ()=>showDetail(d);
+    el.innerHTML = `
+      <div class="top"><span class="uni">${d.uni}</span><span class="rate">경쟁률 ${latest.r}:1 (${latest.y})</span></div>
+      <div class="dept">${d.dept}</div>
+      <div class="meta"><span class="tag">${d.region}</span><span class="tag">${d.type}</span><span class="tag">${d.field}</span></div>
+    `;
+    box.appendChild(el);
+  });
+}
+
+function showDetail(d){
+  document.getElementById('app-view').style.display='none';
+  document.getElementById('detail-view').style.display='block';
+  const rows = d.rates.map(r=>`<tr><td>${r.y}</td><td>${r.r}:1</td></tr>`).join('');
+  document.getElementById('detail-body').innerHTML = `
+    <h2>${d.uni}</h2>
+    <div class="sub">${d.dept} · ${d.region} · ${d.type}</div>
+    <div class="grid2">
+      <div class="stat"><div class="l">모집인원</div><div class="v">${d.capacity}명</div></div>
+      <div class="stat"><div class="l">최근 경쟁률</div><div class="v">${d.rates[d.rates.length-1].r}:1</div></div>
+    </div>
+    <table class="rates"><thead><tr><th>연도</th><th>경쟁률</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="req">${d.req}</div>
+    <div class="dl-row">
+      <button onclick="downloadPDF()">모집요강 PDF 다운로드</button>
+      <button onclick="downloadOnePagerExcel()">경쟁률 엑셀 다운로드</button>
+    </div>
+  `;
+  currentDetail = d;
+}
+
+function showApp(){
+  document.getElementById('detail-view').style.display='none';
+  document.getElementById('app-view').style.display='block';
+}
+
+function doLogin(){
+  const email = document.getElementById('email').value.trim();
+  const pw = document.getElementById('password').value;
+  const err = document.getElementById('login-err');
+  if(!email.includes('@') || pw.length < 4){
+    err.textContent = '이메일 형식 또는 비밀번호(4자 이상)를 확인해주세요.';
+    return;
+  }
+  err.textContent = '';
+  enterApp(email);
+}
+
+function quickLogin(){ enterApp('test@moon.dev'); }
+
+function enterApp(email){
+  document.getElementById('login-view').style.display='none';
+  document.getElementById('app-view').style.display='block';
+  document.getElementById('who').textContent = email;
+  render();
+}
+
+function doLogout(){
+  document.getElementById('app-view').style.display='none';
+  document.getElementById('detail-view').style.display='none';
+  document.getElementById('login-view').style.display='block';
+  document.getElementById('email').value='';
+  document.getElementById('password').value='';
+}
+
+const MOCK_ACCOUNTS = [
+  {name:"홍길동", phone:"010-1234-5678", email:"gildong.h@moon.dev"},
+  {name:"김민준", phone:"010-2222-3333", email:"minjun.k@moon.dev"}
+];
+
+function maskEmail(email){
+  const [id, domain] = email.split('@');
+  const visible = id.slice(0, Math.min(2, id.length));
+  return visible + '*'.repeat(Math.max(1, id.length - visible.length)) + '@' + domain;
+}
+
+function showFind(){
+  document.getElementById('login-view').style.display='none';
+  document.getElementById('find-view').style.display='block';
+}
+function showReset(){
+  document.getElementById('login-view').style.display='none';
+  document.getElementById('reset-view').style.display='block';
+}
+function backToLogin(){
+  document.getElementById('find-view').style.display='none';
+  document.getElementById('reset-view').style.display='none';
+  document.getElementById('login-view').style.display='block';
+  document.getElementById('find-err').textContent='';
+  document.getElementById('reset-err').textContent='';
+  document.getElementById('find-result').style.display='none';
+  document.getElementById('reset-result').style.display='none';
+  document.getElementById('find-name').value='';
+  document.getElementById('find-phone').value='';
+  document.getElementById('reset-email').value='';
+}
+
+function doFindAccount(){
+  const name = document.getElementById('find-name').value.trim();
+  const phone = document.getElementById('find-phone').value.trim();
+  const err = document.getElementById('find-err');
+  const resultBox = document.getElementById('find-result');
+  if(!name || !phone){
+    err.textContent = '이름과 휴대폰 번호를 모두 입력해주세요.';
+    resultBox.style.display='none';
+    return;
+  }
+  const match = MOCK_ACCOUNTS.find(a=>a.name===name && a.phone===phone);
+  if(match){
+    err.textContent = '';
+    resultBox.textContent = '가입하신 이메일은 ' + maskEmail(match.email) + ' 입니다.';
+    resultBox.style.display='block';
+  } else {
+    resultBox.style.display='none';
+    err.textContent = '일치하는 계정을 찾을 수 없습니다. (테스트: 홍길동 / 010-1234-5678)';
+  }
+}
+
+function doResetPassword(){
+  const email = document.getElementById('reset-email').value.trim();
+  const err = document.getElementById('reset-err');
+  const resultBox = document.getElementById('reset-result');
+  if(!email.includes('@')){
+    err.textContent = '올바른 이메일 형식을 입력해주세요.';
+    resultBox.style.display='none';
+    return;
+  }
+  err.textContent = '';
+  resultBox.textContent = maskEmail(email) + ' 주소로 비밀번호 재설정 링크를 보냈습니다. (Mock — 실제 발송 없음)';
+  resultBox.style.display='block';
+}
+
+function updateRecommendations(){
+  const region = document.getElementById('pref-region').value;
+  const field = document.getElementById('pref-field').value;
+  const wrap = document.getElementById('reco-wrap');
+  const list = document.getElementById('reco-list');
+  if(!region && !field){
+    wrap.style.display='none';
+    return;
+  }
+  const scored = DATA.map(d=>{
+    let score = 0;
+    if(region && d.region===region) score += 2;
+    if(field && d.field===field) score += 2;
+    const latestRate = d.rates[d.rates.length-1].r;
+    score += Math.max(0, 1 - latestRate/50);
+    return {d, score};
+  }).filter(s=>s.score>0).sort((a,b)=>b.score-a.score).slice(0,3);
+
+  list.innerHTML = '';
+  if(scored.length===0){
+    list.innerHTML = '<div class="empty">조건에 맞는 추천 결과가 없습니다.</div>';
+  } else {
+    scored.forEach(s=>{
+      const el = document.createElement('div');
+      el.className = 'reco';
+      el.onclick = ()=>showDetail(s.d);
+      el.innerHTML = `
+        <div class="top"><span class="uni">${s.d.uni}</span><span class="score">추천도 ${Math.round(s.score*10)}</span></div>
+        <div class="dept">${s.d.dept}</div>
+        <div class="meta"><span class="tag">${s.d.region}</span><span class="tag">${s.d.type}</span><span class="tag">${s.d.field}</span></div>
+      `;
+      list.appendChild(el);
+    });
+  }
+  wrap.style.display='block';
+}
+
+function exportExcel(){
+  const rows = lastFiltered.map(d=>({
+    대학명:d.uni, 학과명:d.dept, 지역:d.region, 전형유형:d.type, 계열:d.field,
+    모집인원:d.capacity, 최근경쟁률:d.rates[d.rates.length-1].r
+  }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, '검색결과');
+  XLSX.writeFile(wb, '대학검색결과.xlsx');
+}
+
+function downloadOnePagerExcel(){
+  if(!currentDetail) return;
+  const rows = currentDetail.rates.map(r=>({ 연도:r.y, 경쟁률:r.r }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, '경쟁률');
+  XLSX.writeFile(wb, currentDetail.uni + '_경쟁률.xlsx');
+}
+
+function downloadPDF(){
+  if(!currentDetail) return;
+  const d = currentDetail;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFontSize(16);
+  doc.text(d.uni + ' ' + d.dept, 14, 20);
+  doc.setFontSize(11);
+  doc.text('지역: ' + d.region + '   전형유형: ' + d.type + '   계열: ' + d.field, 14, 30);
+  doc.text('모집인원: ' + d.capacity + '명', 14, 38);
+  doc.text('연도별 경쟁률', 14, 50);
+  d.rates.forEach((r,i)=> doc.text(r.y + '년: ' + r.r + ':1', 18, 58 + i*7));
+  const reqY = 58 + d.rates.length*7 + 10;
+  doc.text('모집요강', 14, reqY);
+  const lines = doc.splitTextToSize(d.req, 180);
+  doc.text(lines, 14, reqY + 8);
+  doc.save(d.uni + '_' + d.dept + '_모집요강.pdf');
+}
+
+initFilters();
+</script>
+</body>
+</html>
